@@ -2,22 +2,15 @@
 import { useState } from "react"
 
 const NoteForm = ({ setNotes }) => {
-
-  // Stores the text entered in the input
   const [note, setNote] = useState("")
 
-  // Function to add a note
   const handleAddNote = () => {
-
-    // Don't add an empty note
     if (note.trim() === "") {
       return
     }
 
-    // Add the new note to the notes array
-    setNotes(prevNotes => [...prevNotes, note])
+    setNotes(prevNotes => [...prevNotes, note.trim()])
 
-    // Clear the input
     setNote("")
   }
 
@@ -27,14 +20,14 @@ const NoteForm = ({ setNotes }) => {
       <input
         type="text"
         placeholder="Enter your note..."
-        className="px-3 py-2 border rounded-lg"
+        className="px-3 py-2 border rounded-lg flex-1 min-w-0"
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
 
       <button
         onClick={handleAddNote}
-        className="bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg"
+        className="bg-purple-500 hover:bg-purple-600 text-white py-2 px-4 rounded-lg"
       >
         + Add Note
       </button>

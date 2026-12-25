@@ -1,83 +1,156 @@
 
+import { useState } from "react"
+
 import Navbar from "./components/Navbar"
 import NoteForm from "./components/NoteForm"
-import { useState } from "react"
+import NoteList from "./components/NoteList"
+import Sidebar from "./components/Sidebar"
 
 function App() {
 
-  // Stores all notes
   const [notes, setNotes] = useState([])
+  const [search, setSearch] = useState("")
+  const [activeView, setActiveView] = useState("all")
+
+  // Edit Note
+  const handleEdit = (index, note) => {
+
+    const updatedNote = prompt("Edit your note:", note)
+
+    if (updatedNote !== null && updatedNote.trim() !== "") {
+
+      setNotes(prevNotes =>
+        prevNotes.map((item, i) =>
+          i === index ? updatedNote.trim() : item
+        )
+      )
+
+    }
+  }
+
+  // Delete Note
+  const handleDelete = (index) => {
+
+    setNotes(prevNotes =>
+      prevNotes.filter((_, i) => i !== index)
+    )
+
+  }
 
   return (
-    <div className="bg-gray-100 min-h-screen flex flex-col items-center">
+    <div className="bg-gray-100 min-h-screen flex flex-col md:flex-row">
 
-      {/* Navbar */}
-      <Navbar
-        title="Quick Notes"
-        subtitle="Your Personal Space"
+      {/* Sidebar */}
+      <Sidebar
+        notesCount={notes.length}
+        activeView={activeView}
+        onNavigate={setActiveView}
       />
 
-      {/* Search Input */}
-      <input
-        type="text"
-        placeholder="Search your notes..."
-        className="border rounded-lg p-3 w-80 mb-6 mt-4"
-      />
+      {/* Main Content */}
+      <div className="flex-1 min-w-0 flex flex-col">
 
-      {/* Main Card */}
-      <div className="flex flex-col items-center bg-white mt-8 rounded-xl shadow-lg gap-4 p-8">
+        <Navbar
+          title={activeView === "all" ? "Quick Notes" : "My Workspace"}
+          subtitle={
+            activeView === "all"
+              ? "Your Personal Space"
+              : "Manage your productivity"
+          }
+        />
 
-        <h1 className="text-3xl font-bold text-gray-800 mt-4">
-          Quick Notes
-        </h1>
+        <main className="w-full max-w-5xl mx-auto p-4 md:p-8">
 
-        <p className="text-gray-600">
-          Capture your thoughts, anytime.
-        </p>
+          {/* Workspace Dashboard */}
+          {activeView === "workspace" && (
 
-        {/* Note Form */}
-        <NoteForm setNotes={setNotes} />
+            <div className="mb-8">
 
-        {/* Display Notes */}
-        <div className="flex flex-col gap-3 w-full">
-          {notes.map((note, index) => (
-            <div
-              key={index}
-              className="flex items-center justify-between bg-gray-100 p-4 rounded-lg w-full">
-              <span className="text-gray-800">
-                {note}
-              </span>
+              <h2 className="text-2xl font-bold text-gray-800 mb-2">
+                Welcome to My Workspace 👋
+              </h2>
 
-              <button
-                onClick={() => {
-                  const updatedNote = prompt("Edit your note:", note)
+              <p className="text-gray-500 mb-6">
+                Here's an overview of your notes.
+              </p>
 
-                  if (updatedNote !== null && updatedNote.trim() !== "") {
-                    setNotes(prevNotes =>
-                      prevNotes.map((item, i) =>
-                        i === index ? updatedNote : item
-                      )
-                    )
-                  }
-                }}
-                className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-lg"
-              >
-                Edit
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-              <button
-                onClick={() =>
-                  setNotes(prevNotes =>
-                    prevNotes.filter((_, i) => i !== index)
-                  )
-                }
-                className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg"
-              >
-                Delete
-              </button>
+                <div className="bg-white p-6 rounded-xl shadow-sm">
+                  <p className="text-gray-500 text-sm">
+                    Total Notes
+                  </p>
+
+                  <h3 className="text-3xl font-bold text-purple-600 mt-2">
+                    {notes.length}
+                  </h3>
+                </div>
+
+                <div className="bg-white p-6 rounded-xl shadow-sm">
+                  <p className="text-gray-500 text-sm">
+                    Workspace Status
+                  </p>
+
+                  <h3 className="text-xl font-bold text-green-600 mt-2">
+                    Active
+                  </h3>
+                </div>
+
+              </div>
+
             </div>
-          ))}
-        </div>
+
+          )}
+
+          {/* All Notes Heading */}
+          {activeView === "all" && (
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-gray-800">
+                All Notes
+              </h2>
+
+              <p className="text-gray-500 mt-1">
+                Create and manage your notes.
+              </p>
+            </div>
+          )}
+
+          {/* Search */}
+          <input
+            type="text"
+            placeholder="Search your notes..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="border border-gray-300 rounded-lg p-3 w-full mb-6 focus:outline-none focus:ring-2 focus:ring-purple-500"
+          />
+
+          {/* Notes Container */}
+          <div className="bg-white rounded-xl shadow-lg p-5 md:p-8 flex flex-col gap-5">
+
+            <div>
+              <h2 className="text-2xl font-bold text-gray-800">
+                {activeView === "all" ? "Quick Notes" : "Your Notes"}
+              </h2>
+
+              <p className="text-gray-500 mt-1">
+                Capture your thoughts, anytime.
+              </p>
+            </div>
+
+            {/* Add Note */}
+            <NoteForm setNotes={setNotes} />
+
+            {/* Notes List */}
+            <NoteList
+              notes={notes}
+              search={search}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+            />
+
+          </div>
+
+        </main>
 
       </div>
 
